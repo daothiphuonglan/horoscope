@@ -18,11 +18,37 @@
 
 .reading {
   line-height: 1.8;
-  white-space: pre-wrap;
+}
+
+.reading p {
+  margin: 0 0 1em;
+  /* Giữ các dấu xuống dòng đơn của Gemini */
+  white-space: pre-line;
+}
+
+.reading :is(h3, h4, h5, h6) {
+  margin: 1.5em 0 0.5em;
+  line-height: 1.4;
+}
+
+.reading :is(ul, ol) {
+  margin: 0 0 1em;
+  padding-left: 1.5em;
+}
+
+.reading li > p {
+  margin-bottom: 0.25em;
+}
+
+.reading hr {
+  margin: 1.5em 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
 }
 
 /* Con trỏ nhấp nháy khi chữ đang được viết */
-.cursor {
+.streaming > :last-child::after {
+  content: "";
   display: inline-block;
   width: 0.5em;
   height: 1.1em;
@@ -39,7 +65,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor {
+  .streaming > :last-child::after {
     animation: none;
   }
 }
