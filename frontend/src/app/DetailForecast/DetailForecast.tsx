@@ -1,3 +1,4 @@
+import Markdown from "react-markdown";
 import styles from "./DetailForecast.module.css";
 
 interface DetailForecastProps {
@@ -19,12 +20,22 @@ export const DetailForecast: React.FC<DetailForecastProps> = ({
     <section className={styles.section}>
       <div className={styles.card}>
         <h2 className={styles.title}>Kết quả tử vi của bạn</h2>
-        <div className={styles.reading} aria-live="polite" aria-busy={isStreaming}>
+        <div
+          className={`${styles.reading} ${isStreaming ? styles.streaming : ""}`}
+          aria-live="polite"
+          aria-busy={isStreaming}
+        >
           {!reading && isStreaming && (
             <span className={styles.placeholder}>Đang luận giải lá số của bạn</span>
           )}
-          {reading}
-          {isStreaming && <span className={styles.cursor} aria-hidden="true" />}
+          {/* Bài viết do AI sinh ra: chỉ cần chữ, không hiện ảnh hay link. */}
+          <Markdown
+            disallowedElements={["img", "a"]}
+            unwrapDisallowed
+            components={{ h1: "h3", h2: "h3" }}
+          >
+            {reading}
+          </Markdown>
         </div>
         {error && (
           <p className={styles.error} role="alert">
