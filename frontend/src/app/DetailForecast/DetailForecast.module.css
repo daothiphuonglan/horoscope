@@ -21,6 +21,40 @@
   white-space: pre-wrap;
 }
 
+/* Con trỏ nhấp nháy khi chữ đang được viết */
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: #6c4eb6;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+.placeholder {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.error {
+  margin: 20px 0 0;
+  color: #b91c1c;
+  text-align: center;
+}
+
 .backButton {
   display: block;
   margin: 28px auto 0;

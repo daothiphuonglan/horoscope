@@ -1,16 +1,55 @@
 "use client";
 
-import axios from "axios";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Input, { InputType } from "../components/Input/Input";
 import { DetailForecast } from "../DetailForecast/DetailForecast";
 import styles from "./InputData.module.css";
 
+const STREAM_URL = "http://localhost:3001/horoscope/stream";
+const DEFAULT_ERROR = "Không thể tạo kết quả tử vi lúc này";
+
+type StreamEvent = { event: string; data: { text?: string; message?: string } };
+
+/** Đọc response Server-Sent Events, gọi onEvent cho từng sự kiện. */
+async function readEventStream(
+    response: Response,
+    onEvent: (e: StreamEvent) => void,
+) {
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+
+    while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+
+        // Mỗi sự kiện SSE kết thúc bằng một dòng trống.
+        let boundary: number;
+        while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+            const raw = buffer.slice(0, boundary);
+            buffer = buffer.slice(boundary + 2);
+
+            let event = "message";
+            let data = "";
+            for (const line of raw.split("\n")) {
+                if (line.startsWith("event:")) event = line.slice(6).trim();
+                else if (line.startsWith("data:")) data += line.slice(5).trim();
+            }
+            if (data) onEvent({ event, data: JSON.parse(data) });
+        }
+    }
+}
+
 export const InputData: React.FC = () => {
     const lastPayloadRef = useRef("");
     const submittingRef = useRef(false);
+    const abortRef = useRef<AbortController | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [reading, setReading] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    // Rời trang thì huỷ stream đang chạy.
+    useEffect(() => () => abortRef.current?.abort(), []);
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -30,40 +69,72 @@ export const InputData: React.FC = () => {
 
         submittingRef.current = true;
         setIsSubmitting(true);
+        setError(null);
+        // Chuyển sang trang kết quả ngay lập tức (hiện trạng thái đang viết).
+        setReading("");
+
+        const controller = new AbortController();
+        abortRef.current = controller;
+        let gotText = false;
 
         try {
-            const response = await axios.post(
-                "http://localhost:3001/horoscope",
-                data,
-            );
+            const response = await fetch(STREAM_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+                signal: controller.signal,
+            });
+
+            // Lỗi trước khi có chữ nào: backend trả JSON với mã 4xx/5xx.
+            if (!response.ok || !response.body) {
+                const body = await response.json().catch(() => null);
+                throw new Error(body?.message ?? DEFAULT_ERROR);
+            }
 
             lastPayloadRef.current = payloadKey;
-            console.log("Horoscope response:", response.data);
-            setReading(response.data.reading);
-        } catch (error) {
-            if (axios.isAxiosError(error)) {
-                console.error(
-                    "Không thể gửi dữ liệu:",
-                    error.response?.data ?? error.message,
-                );
-            } else {
-                console.error("Đã xảy ra lỗi:", error);
+
+            await readEventStream(response, ({ event, data }) => {
+                if (event === "error") {
+                    throw new Error(data.message ?? DEFAULT_ERROR);
+                }
+                if (data.text) {
+                    gotText = true;
+                    setReading((prev) => (prev ?? "") + data.text);
+                }
+            });
+        } catch (err) {
+            if (controller.signal.aborted) return;
+
+            const message = err instanceof Error ? err.message : DEFAULT_ERROR;
+            console.error("Không thể tạo kết quả tử vi:", err);
+            setError(message);
+            // Chưa có chữ nào: quay về form để hiện lỗi và cho gửi lại.
+            if (!gotText) {
+                lastPayloadRef.current = "";
+                setReading(null);
             }
         } finally {
-            submittingRef.current = false;
-            setIsSubmitting(false);
+            if (abortRef.current === controller) {
+                abortRef.current = null;
+                submittingRef.current = false;
+                setIsSubmitting(false);
+            }
         }
-
-
-    
     }
 
-    if (reading) {
+    if (reading !== null) {
         return (
             <DetailForecast
                 reading={reading}
+                isStreaming={isSubmitting}
+                error={error}
                 onBack={() => {
+                    abortRef.current?.abort();
+                    abortRef.current = null;
+                    submittingRef.current = false;
+                    setIsSubmitting(false);
                     setReading(null);
+                    setError(null);
                     lastPayloadRef.current = "";
                 }}
             />
@@ -130,8 +201,14 @@ export const InputData: React.FC = () => {
                         className={styles.submitBtn}
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? "Đang gửi..." : "Xem kết quả"}
+                        {isSubmitting ? "Đang xem sao..." : "Xem kết quả"}
                     </button>
+
+                    {error && (
+                        <p className={styles.error} role="alert">
+                            {error}
+                        </p>
+                    )}
                 </form>
             </div>
         </section>

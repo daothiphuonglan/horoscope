@@ -180,6 +180,13 @@
     transform: translateY(0) scale(0.98);
 }
 
+.error {
+    margin: 0;
+    font-size: 0.875rem;
+    text-align: center;
+    color: #fca5a5;
+}
+
 /* ─── Responsive ─────────────────────────────────────────── */
 @media (max-width: 600px) {
     .section {
