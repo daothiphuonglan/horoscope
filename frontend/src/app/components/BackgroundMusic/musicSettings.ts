@@ -6,30 +6,33 @@ export interface MusicSettings {
 }
 
 export const STORAGE_KEY = "horoscope:music";
-export const DEFAULT_SETTINGS: MusicSettings = { volume: 30, enabled: true };
+export const DEFAULT_SETTINGS: MusicSettings = { volume: 50, enabled: true };
 const SERVER_SNAPSHOT: MusicSettings = { ...DEFAULT_SETTINGS, enabled: false };
 
 const clampVolume = (volume: number) => Math.min(100, Math.max(0, volume));
 
-/** Đọc cài đặt đã lưu; phần nào hỏng thì dùng mặc định cho phần đó. */
+/**
+ * Cài đặt khi mở trang: chỉ nhớ người dùng có tắt nhạc không,
+ * còn âm lượng luôn bắt đầu ở mức mặc định.
+ */
 export function parseSettings(raw: string | null): MusicSettings {
-  let data: Partial<Record<keyof MusicSettings, unknown>> | null = null;
+  let data: { enabled?: unknown } | null = null;
   try {
     data = JSON.parse(raw ?? "null");
   } catch {
     // Dữ liệu hỏng: coi như chưa lưu gì.
   }
-  const { volume, enabled } = data ?? {};
+  const enabled = data?.enabled;
   return {
-    volume: typeof volume === "number" ? clampVolume(volume) : DEFAULT_SETTINGS.volume,
-    enabled: typeof enabled === "boolean" ? enabled : DEFAULT_SETTINGS.enabled,
+    ...DEFAULT_SETTINGS,
+    ...(typeof enabled === "boolean" && { enabled }),
   };
 }
 
 /** Tai người nghe theo thang gần logarit, nên bình phương để thanh trượt đều tay hơn. */
 export const volumeToGain = (volume: number) => (clampVolume(volume) / 100) ** 2;
 
-/** Store nhỏ dùng với useSyncExternalStore, tự lưu vào localStorage. */
+/** Store nhỏ dùng với useSyncExternalStore, tự lưu việc bật/tắt vào localStorage. */
 export function createMusicStore() {
   let settings: MusicSettings | null = null;
   const listeners = new Set<() => void>();
@@ -60,7 +63,7 @@ export function createMusicStore() {
     update(patch: Partial<MusicSettings>) {
       settings = { ...getSnapshot(), ...patch };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ enabled: settings.enabled }));
       } catch {
         // Không lưu được thì cài đặt vẫn có tác dụng trong phiên này.
       }

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackgroundMusic } from "./BackgroundMusic";
-import { createMusicStore, STORAGE_KEY } from "./musicSettings";
+import { createMusicStore, DEFAULT_SETTINGS, STORAGE_KEY } from "./musicSettings";
 
 const engine = vi.hoisted(() => ({
   allowed: true,
@@ -42,7 +42,7 @@ describe("BackgroundMusic", () => {
   it("C1: vào web là phát nhạc với âm lượng mặc định", () => {
     setup();
     expect(engine.start).toHaveBeenCalled();
-    expect(engine.setVolume).toHaveBeenLastCalledWith(30);
+    expect(engine.setVolume).toHaveBeenLastCalledWith(DEFAULT_SETTINGS.volume);
     expect(screen.getByRole("button", { name: "Tắt nhạc nền" })).toBeTruthy();
   });
 
@@ -85,7 +85,7 @@ describe("BackgroundMusic", () => {
     setup();
     fireEvent.pointerUp(document.body);
     expect(engine.start).not.toHaveBeenCalled();
-    expect(slider().value).toBe("60");
+    expect(slider().value).toBe(String(DEFAULT_SETTINGS.volume));
   });
 
   it("C6: tắt rồi bật lại bằng nút", () => {
@@ -96,12 +96,25 @@ describe("BackgroundMusic", () => {
     expect(screen.getByRole("button", { name: "Tắt nhạc nền" })).toBeTruthy();
   });
 
-  it("C7: kéo thanh trượt đổi âm lượng ngay và được ghi nhớ", () => {
+  it("C7: kéo thanh trượt đổi âm lượng ngay", () => {
     setup();
     fireEvent.change(slider(), { target: { value: "75" } });
     expect(engine.setVolume).toHaveBeenLastCalledWith(75);
-    expect(saved().volume).toBe(75);
     expect(slider().getAttribute("aria-valuetext")).toBe("75%");
+  });
+
+  it("C9: nút nhấp nháy khi đang phát và khi chờ chạm, tắt nhạc thì thôi", () => {
+    engine.allowed = false;
+    setup();
+    const button = screen.getByRole("button");
+    expect(button.className).toMatch(/pulsing/);
+
+    engine.allowed = true;
+    fireEvent.click(button);
+    expect(button.className).toMatch(/pulsing/);
+
+    fireEvent.click(button);
+    expect(button.className).not.toMatch(/pulsing/);
   });
 
   it("C8: rời trang thì dừng nhạc và gỡ trình lắng nghe", () => {

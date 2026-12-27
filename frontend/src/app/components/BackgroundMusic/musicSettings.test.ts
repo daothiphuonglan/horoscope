@@ -14,9 +14,9 @@ describe("parseSettings", () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
   });
 
-  it("S2: đọc lại đúng giá trị đã lưu", () => {
+  it("S2: nhớ việc đã tắt nhạc, còn âm lượng luôn về mặc định", () => {
     expect(parseSettings('{"volume":70,"enabled":false}')).toEqual({
-      volume: 70,
+      ...DEFAULT_SETTINGS,
       enabled: false,
     });
   });
@@ -28,17 +28,16 @@ describe("parseSettings", () => {
     },
   );
 
-  it.each([
-    [-5, 0],
-    [0, 0],
-    [100, 100],
-    [999, 100],
-  ])("S4: âm lượng %d được đưa về %d", (volume, expected) => {
-    expect(parseSettings(JSON.stringify({ volume, enabled: true })).volume).toBe(expected);
-  });
 });
 
 describe("volumeToGain", () => {
+  it.each([
+    [-5, 0],
+    [999, 1],
+  ])("S4: âm lượng ngoài khoảng (%d) bị chặn ở %d", (volume, expected) => {
+    expect(volumeToGain(volume)).toBe(expected);
+  });
+
   it("S5: 0% là im lặng, 100% là to nhất", () => {
     expect(volumeToGain(0)).toBe(0);
     expect(volumeToGain(100)).toBe(1);
@@ -51,9 +50,11 @@ describe("volumeToGain", () => {
 });
 
 describe("createMusicStore", () => {
-  it("S7: thay đổi được lưu và còn nguyên khi mở lại trang", () => {
-    createMusicStore().update({ volume: 80 });
-    expect(createMusicStore().getSnapshot()).toEqual({ ...DEFAULT_SETTINGS, volume: 80 });
+  it("S7: mở lại trang thì vẫn nhớ đã tắt, âm lượng về mặc định", () => {
+    const store = createMusicStore();
+    store.update({ volume: 80, enabled: false });
+    expect(store.getSnapshot().volume).toBe(80);
+    expect(createMusicStore().getSnapshot()).toEqual({ ...DEFAULT_SETTINGS, enabled: false });
   });
 
   it("S8: báo cho nơi đăng ký, và ngừng báo sau khi huỷ", () => {

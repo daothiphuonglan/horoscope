@@ -65,7 +65,7 @@ export const BackgroundMusic = ({ store = musicStore }: { store?: MusicStore }) 
     <div ref={rootRef} className={styles.player} role="group" aria-label="Nhạc nền">
       <button
         type="button"
-        className={styles.toggle}
+        className={`${styles.toggle} ${enabled ? styles.pulsing : ""}`}
         onClick={toggle}
         aria-label={playing ? "Tắt nhạc nền" : "Bật nhạc nền"}
       >

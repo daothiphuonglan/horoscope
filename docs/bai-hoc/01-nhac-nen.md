@@ -2,7 +2,7 @@
 
 ## 1. Bài toán
 
-Người dùng vào web thì nghe nhạc nhẹ, chỉnh được to nhỏ, tắt được, và lần sau quay lại web vẫn nhớ lựa chọn đó.
+Người dùng vào web thì nghe nhạc nhẹ, chỉnh được to nhỏ và tắt được. Mỗi lần vào web nhạc bắt đầu ở âm lượng mặc định, nhưng nếu lần trước đã tắt thì lần này vẫn im lặng.
 
 Khó nhất là **trình duyệt chặn trang tự phát tiếng** khi người dùng chưa tương tác. Không có cách hợp lệ nào để vượt qua, nên ta phải thiết kế xoay quanh giới hạn này.
 
@@ -72,9 +72,9 @@ Lần đầu React dùng bản của server (nhạc tắt), rồi tự chuyển 
 
 | Mã | Tình huống | Mong đợi |
 |---|---|---|
-| S1–S4 | Chưa lưu, đã lưu, dữ liệu hỏng, âm lượng ngoài 0–100 | Mặc định, đúng giá trị, mặc định, đưa về 0–100 |
+| S1–S4 | Chưa lưu, đã tắt nhạc, dữ liệu hỏng, âm lượng ngoài 0–100 | Mặc định, vẫn tắt, mặc định, bị chặn ở 0–100 |
 | S5–S6 | Đổi % sang độ lớn | 0 im lặng, 100 to nhất, tăng dần theo tai người |
-| S7–S9 | Lưu, báo thay đổi, snapshot | Mở lại vẫn nhớ, huỷ thì thôi báo, giữ tham chiếu |
+| S7–S9 | Lưu, báo thay đổi, snapshot | Mở lại vẫn nhớ đã tắt và âm lượng về mặc định, huỷ thì thôi báo, giữ tham chiếu |
 | S10–S11 | `localStorage` bị chặn, chạy ở server | Vẫn chỉnh được, không đọc `localStorage` |
 | E1–E2 | Được phép phát, bị chặn | Phát ngay, phát sau tương tác |
 | E3–E4 | Tắt, tắt rồi bật lại ngay | Nhỏ dần rồi dừng, không bị dừng nhầm |
@@ -83,7 +83,8 @@ Lần đầu React dùng bản của server (nhạc tắt), rồi tự chuyển 
 | C1–C2 | Vào web, bị chặn | Phát ngay, phát khi chạm hoặc nhấn phím |
 | C3 | Bị chặn và bấm đúng nút nhạc | Bật, không bật rồi tắt ngay |
 | C4–C6 | Tắt, quay lại sau khi tắt, bật lại | Được ghi nhớ, không tự kêu |
-| C7–C8 | Kéo thanh trượt, rời trang | Đổi và nhớ âm lượng, dừng nhạc |
+| C7–C8 | Kéo thanh trượt, rời trang | Đổi âm lượng ngay, dừng nhạc |
+| C9 | Nút nhấp nháy | Sáng khi phát hoặc chờ chạm, ngừng khi tắt nhạc |
 
 Test đáng chú ý nhất là **C3**. Một cú bấm tạo ra `pointerup` rồi `click`. Nếu không loại trừ nút nhạc khỏi phần "chờ tương tác", `pointerup` bật nhạc và `click` tắt ngay, nên người dùng thấy nút bị hỏng.
 

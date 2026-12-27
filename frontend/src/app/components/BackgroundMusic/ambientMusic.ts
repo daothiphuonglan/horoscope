@@ -3,6 +3,8 @@
 
 const CHORD_SECONDS = 8;
 const LOOKAHEAD_SECONDS = 2;
+// Đủ to để nghe rõ ở mức mặc định mà vẫn không vỡ tiếng khi kéo lên 100%.
+const LEVEL = 1.8;
 
 // Số nốt MIDI. Fmaj7 – Em7 – Am7 – Cmaj7
 const CHORDS = [
@@ -36,10 +38,13 @@ export function createAmbientMusic(ctx: BaseAudioContext, output: AudioNode) {
   const tone = ctx.createBiquadFilter();
   tone.type = "lowpass";
   tone.frequency.value = 1400;
-  tone.connect(output);
+  const level = ctx.createGain();
+  level.gain.value = LEVEL;
+  level.connect(output);
+  tone.connect(level);
   const wet = ctx.createGain();
   wet.gain.value = 0.5;
-  tone.connect(createReverb(ctx)).connect(wet).connect(output);
+  tone.connect(createReverb(ctx)).connect(wet).connect(level);
 
   const playNote = (
     frequency: number,
