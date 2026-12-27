@@ -1,0 +1,68 @@
+.player {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(11 7 19 / 85%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+  backdrop-filter: blur(8px);
+}
+
+.toggle {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 18px;
+  background: #6c4eb6;
+  cursor: pointer;
+}
+
+/* Nhịp chậm 2,4 giây: thư giãn và an toàn với người nhạy cảm ánh sáng nhấp nháy */
+.pulsing {
+  box-shadow: 0 0 12px 2px rgb(220 251 115 / 60%);
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    background: #6c4eb6;
+    box-shadow: 0 0 0 0 rgb(220 251 115 / 0%);
+  }
+  50% {
+    background: #9b7bea;
+    box-shadow: 0 0 18px 6px rgb(220 251 115 / 75%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsing {
+    animation: none;
+  }
+}
+
+.slider {
+  width: 96px;
+  height: 24px;
+  accent-color: #dcfb73;
+  cursor: pointer;
+}
+
+.toggle:focus-visible,
+.slider:focus-visible {
+  outline: 2px solid #dcfb73;
+  outline-offset: 2px;
+}
+
+.hint {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
