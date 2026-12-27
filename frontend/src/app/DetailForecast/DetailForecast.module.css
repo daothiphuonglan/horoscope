@@ -36,6 +36,20 @@
   padding-left: 1.5em;
 }
 
+/* Tiêu đề vốn đã đậm; đậm thêm nữa sẽ bị đổi sang phông Arial Black */
+.reading :is(h3, h4, h5, h6) strong {
+  font-weight: inherit;
+}
+
+/* Icon thay cho dấu * đầu dòng */
+.reading ul {
+  list-style-type: "🌸 ";
+}
+
+.reading ul ul {
+  list-style-type: "⭐ ";
+}
+
 .reading li > p {
   margin-bottom: 0.25em;
 }

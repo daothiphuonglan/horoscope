@@ -1,5 +1,31 @@
-import Markdown from "react-markdown";
+import type { ReactNode } from "react";
+import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import styles from "./DetailForecast.module.css";
+import { getSectionIcon } from "./sectionIcon";
+
+type HeadingNode = NonNullable<ExtraProps["node"]>;
+
+/** Lấy phần chữ của tiêu đề, kể cả khi có chữ đậm bên trong. */
+const getText = (node: HeadingNode | HeadingNode["children"][number]): string => {
+  if (node.type === "text") return node.value;
+  return "children" in node ? node.children.map(getText).join("") : "";
+};
+
+const SectionHeading = ({ node, children }: ExtraProps & { children?: ReactNode }) => {
+  const icon = node ? getSectionIcon(getText(node)) : null;
+  return (
+    <h3>
+      {icon && <span aria-hidden="true">{icon} </span>}
+      {children}
+    </h3>
+  );
+};
+
+const markdownComponents: Components = {
+  h1: SectionHeading,
+  h2: SectionHeading,
+  h3: SectionHeading,
+};
 
 interface DetailForecastProps {
   reading: string;
@@ -32,7 +58,7 @@ export const DetailForecast: React.FC<DetailForecastProps> = ({
           <Markdown
             disallowedElements={["img", "a"]}
             unwrapDisallowed
-            components={{ h1: "h3", h2: "h3" }}
+            components={markdownComponents}
           >
             {reading}
           </Markdown>
