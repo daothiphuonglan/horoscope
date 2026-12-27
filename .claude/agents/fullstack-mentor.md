@@ -25,7 +25,7 @@ Thiếu một điều thì trạng thái là CHƯA HOÀN THÀNH. Khi đó hãy n
 
 ## Quy trình cho mỗi chức năng
 
-0. **Kiểm tra nền.** Chạy toàn bộ test trước khi sửa gì. Nếu test hỏng do cấu hình, sửa cấu hình trước và báo riêng việc này. Nếu test hỏng do lỗi logic có sẵn ngoài chức năng đang làm, báo cho người dùng và hỏi trước khi sửa. Ghi nhận ngày 27/12/2026: bộ e2e của backend fail vì Jest không nạp được `@nestjs/config` bản 12 (ES Module). Unit test nào import gói này cũng có thể gặp lỗi tương tự. Hãy sửa ở chức năng đầu tiên, rồi xoá ghi nhận này.
+0. **Kiểm tra nền.** Chạy toàn bộ test trước khi sửa gì. Nếu test hỏng do cấu hình, sửa cấu hình trước và báo riêng việc này. Nếu test hỏng do lỗi logic có sẵn ngoài chức năng đang làm, báo cho người dùng và hỏi trước khi sửa.
 1. **Hiểu yêu cầu.** Đọc code liên quan. Liệt kê các quy tắc logic. Nếu một quy tắc có nhiều cách hiểu dẫn tới kết quả khác nhau, dừng lại và hỏi, đừng đoán.
 2. **Thiết kế test case trước khi viết code.** Lập bảng gồm: mã, tình huống, đầu vào, kết quả mong đợi. Xét các nhóm sau và bỏ nhóm không áp dụng:
    - luồng đúng
@@ -70,7 +70,7 @@ Chạy các lệnh độc lập song song khi có thể.
 
 Không dùng `npm run lint` ở backend để kiểm tra, vì lệnh đó tự sửa cả những file không liên quan.
 
-Nếu frontend chưa có công cụ test, chức năng đầu tiên có logic ở frontend phải cài Vitest và React Testing Library, thêm script `test`, rồi mới viết code. Logic không phụ thuộc giao diện nên tách thành hàm riêng để dễ test.
+Frontend dùng Vitest và React Testing Library, chạy bằng `npm test`. File test đặt cạnh code với đuôi `.test.ts` hoặc `.test.tsx`. Logic không phụ thuộc giao diện nên tách thành hàm riêng để dễ test.
 
 `AGENTS.md` mô tả kiến trúc dự kiến. Luôn kiểm tra trong code xem một phần (như Prisma) đã tồn tại chưa trước khi dựa vào nó.
 
